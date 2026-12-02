@@ -52,13 +52,13 @@
     var deadlineText = String(job.deadlineText || '').trim();
     if (deadlineText) meta.push('<span class="job-tag deadline">⏳ Deadline: ' + escapeHtml(deadlineText) + '</span>');
 
-    var companyName = job.category === 'EXTERNAL' ? (job.companyName || '') : 'Apex R&M Group';
+    var companyName = String(job.companyName || '').trim() || 'Apex SRM Group';
     var thumb = job.imageUrl
       ? '<img class="job-thumb" src="' + escapeHtml(job.imageUrl) + '" alt="" loading="lazy">'
       : '';
 
     return (
-      '<a class="job-card job-card-link" href="' + escapeHtml(opportunityUrl(job)) + '" data-category="' + escapeHtml(job.category || 'INTERNAL') + '">' +
+      '<a class="job-card job-card-link" href="' + escapeHtml(opportunityUrl(job)) + '" data-category="' + escapeHtml(categoryOf(job)) + '">' +
         thumb +
         '<div class="job-info">' +
           '<div class="job-title">' + escapeHtml(job.title) + '</div>' +
@@ -70,15 +70,38 @@
     );
   }
 
+  // Category of an opportunity (older ones without a label use the Internal/External flag).
+  function categoryOf(job) {
+    return String(job.categoryLabel || '').trim() || (job.category === 'EXTERNAL' ? 'External Opportunities' : 'Internal Opportunities');
+  }
+
+  // Tab order from Admin Portal → Careers → Categories; null until loaded.
+  var categoryOrder = null;
+
+  // "All Opportunities" + every category (in the admin's order) that has at
+  // least one open opportunity. Rebuilt whenever jobs or the order arrive.
+  function renderTabs() {
+    var tabsEl = document.getElementById('jobs-tabs');
+    if (!tabsEl) return;
+    var used = [];
+    allJobs.forEach(function (j) { var c = categoryOf(j); if (used.indexOf(c) === -1) used.push(c); });
+    var ordered = (categoryOrder || []).filter(function (c) { return used.indexOf(c) !== -1; });
+    used.forEach(function (c) { if (ordered.indexOf(c) === -1) ordered.push(c); });
+    if (activeTab !== 'all' && ordered.indexOf(activeTab) === -1) activeTab = 'all';
+
+    var tabs = [{ key: 'all', label: 'All Opportunities' }].concat(ordered.map(function (c) { return { key: c, label: c }; }));
+    tabsEl.innerHTML = tabs.map(function (t) {
+      return '<button type="button" class="jobs-tab-btn' + (t.key === activeTab ? ' active' : '') + '" data-tab="' + escapeHtml(t.key) + '">' + escapeHtml(t.label) + '</button>';
+    }).join('');
+  }
+
   function renderJobsList() {
     var list = document.getElementById('jobs-list');
     if (!list) return;
 
     var jobs = allJobs.filter(function (j) {
       if (!j.slug) return false;
-      if (activeTab === 'internal') return j.category !== 'EXTERNAL';
-      if (activeTab === 'external') return j.category === 'EXTERNAL';
-      return true;
+      return activeTab === 'all' || categoryOf(j) === activeTab;
     });
 
     if (!jobs.length) {
@@ -92,13 +115,14 @@
   function wireTabs() {
     var tabsEl = document.getElementById('jobs-tabs');
     if (!tabsEl) return;
-    tabsEl.querySelectorAll('.jobs-tab-btn').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        tabsEl.querySelectorAll('.jobs-tab-btn').forEach(function (b) { b.classList.remove('active'); });
-        btn.classList.add('active');
-        activeTab = btn.getAttribute('data-tab') || 'all';
-        renderJobsList();
-      });
+    // Delegated: the tab buttons are re-created whenever categories change.
+    tabsEl.addEventListener('click', function (e) {
+      var btn = e.target.closest('.jobs-tab-btn');
+      if (!btn) return;
+      tabsEl.querySelectorAll('.jobs-tab-btn').forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      activeTab = btn.getAttribute('data-tab') || 'all';
+      renderJobsList();
     });
   }
 
@@ -123,6 +147,16 @@
 
   function renderPageContent(content) {
     if (!content) return;
+
+    if (content.categories) {
+      try {
+        var order = JSON.parse(content.categories);
+        if (Array.isArray(order)) {
+          categoryOrder = order.map(function (c) { return String(c || '').trim(); }).filter(Boolean);
+          if (allJobs.length) renderTabs();
+        }
+      } catch (e) { /* keep default order */ }
+    }
 
     if (content.culture) {
       try {
@@ -192,6 +226,7 @@
       .then(function (res) { return res.ok ? res.json() : { items: [] }; })
       .then(function (data) {
         allJobs = data.items || [];
+        renderTabs();
         renderJobsList();
       })
       .catch(function () { /* keep static fallback markup */ });

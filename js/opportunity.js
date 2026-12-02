@@ -138,7 +138,7 @@
   }
 
   function render(job, apiBase) {
-    var company = job.category === 'EXTERNAL' ? (job.companyName || '') : 'Apex SRM Group';
+    var company = String(job.companyName || '').trim() || 'Apex SRM Group';
     // Only the deadline wording typed in the Admin Portal is shown; the real
     // closing date/time is never sent to the website.
     var deadline = String(job.deadlineText || '').trim();
@@ -152,7 +152,8 @@
     byId('opp-company').textContent = company;
 
     var tags = [];
-    tags.push('<span class="job-tag">' + (job.category === 'EXTERNAL' ? 'External opportunity' : 'Internal opportunity') + '</span>');
+    var categoryLabel = String(job.categoryLabel || '').trim() || (job.category === 'EXTERNAL' ? 'External Opportunities' : 'Internal Opportunities');
+    tags.push('<span class="job-tag">' + escapeHtml(categoryLabel) + '</span>');
     if (job.type) tags.push('<span class="job-tag type">' + escapeHtml(job.type) + '</span>');
     if (job.location) tags.push('<span class="job-tag location">📍 ' + escapeHtml(job.location) + '</span>');
     if (deadline) tags.push('<span class="job-tag deadline">⏳ Deadline: ' + escapeHtml(deadline) + '</span>');

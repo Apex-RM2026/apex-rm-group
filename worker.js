@@ -70,7 +70,7 @@ async function serveOpportunity(request, env, url, slug) {
 
   if (result.state === 'open') {
     const job = result.job;
-    const company = job.category === 'EXTERNAL' ? (job.companyName || '') : 'Apex SRM Group';
+    const company = String(job.companyName || '').trim() || 'Apex SRM Group';
     title = job.title + (company ? ' — ' + company : '') + ' | Careers at ' + SITE_NAME;
     const subtitle = [job.type, job.location].filter(Boolean).join(' · ');
     const descSource = stripHtml(job.description) || ('Apply for ' + job.title + ' at ' + (company || SITE_NAME) + '.');
