@@ -1,6 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta charset="UTF-8">
+  <!-- Link-preview tags first (worker.js rewrites them per opportunity) so
+       WhatsApp/LinkedIn/Facebook find them in the first bytes of the page. -->
+  <title>Opportunity | Careers at APEX SRM GROUP Ltd</title>
+  <meta name="description" content="Explore this opportunity at Apex SRM Group — Africa's premier spatial consulting firm.">
+  <meta property="og:site_name" content="APEX SRM GROUP Ltd">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Opportunity | Careers at APEX SRM GROUP Ltd">
+  <meta property="og:description" content="Explore this opportunity at Apex SRM Group — Africa's premier spatial consulting firm.">
+  <meta property="og:url" content="https://apexrmgroup.com/careers">
+  <meta property="og:image" content="https://apexrmgroup.com/Images/Index/favicon.png">
+  <meta property="og:image:secure_url" content="https://apexrmgroup.com/Images/Index/favicon.png">
+  <meta property="og:image:alt" content="APEX SRM GROUP">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Opportunity | Careers at APEX SRM GROUP Ltd">
+  <meta name="twitter:description" content="Explore this opportunity at Apex SRM Group — Africa's premier spatial consulting firm.">
+  <meta name="twitter:image" content="https://apexrmgroup.com/Images/Index/favicon.png">
+  <link rel="canonical" href="https://apexrmgroup.com/careers">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- This page is served at /careers/<slug> (see worker.js), so every relative
+       link below must resolve from the site root, not from /careers/. -->
+  <base href="/">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-15X78E4SV6"></script>
 <script>
@@ -10,23 +32,6 @@
 
   gtag('config', 'G-15X78E4SV6');
 </script>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- This page is served at /careers/<slug> (see worker.js), so every relative
-       link below must resolve from the site root, not from /careers/. -->
-  <base href="/">
-  <title>Opportunity | Careers at APEX SRM GROUP Ltd</title>
-  <meta name="description" content="Explore this opportunity at Apex SRM Group — Africa's premier spatial consulting firm.">
-  <meta property="og:title" content="Opportunity | Careers at APEX SRM GROUP Ltd">
-  <meta property="og:description" content="Explore this opportunity at Apex SRM Group — Africa's premier spatial consulting firm.">
-  <meta property="og:url" content="https://apexrmgroup.com/careers">
-  <meta property="og:image" content="https://apexrmgroup.com/Images/Index/favicon.png">
-  <meta property="og:type" content="article">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Opportunity | Careers at APEX SRM GROUP Ltd">
-  <meta name="twitter:description" content="Explore this opportunity at Apex SRM Group — Africa's premier spatial consulting firm.">
-  <meta name="twitter:image" content="https://apexrmgroup.com/Images/Index/favicon.png">
-  <link rel="canonical" href="https://apexrmgroup.com/careers">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600&family=Montserrat:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -46,17 +51,23 @@
     .opp-main, .opp-box { background: white; border: 1px solid rgba(10,22,40,0.08); border-radius: var(--radius-lg); }
     .opp-main { overflow: hidden; }
 
-    /* Small photo — the full-size image is still used for link previews (see worker.js) */
+    /* Details on the left, small photo on the right (full-size image is still
+       used for link previews — see worker.js; click opens the full photo) */
+    .opp-summary { display: flex; gap: 1.6rem; align-items: flex-start; margin-bottom: 2rem; }
+    .opp-summary-info { flex: 1; min-width: 0; }
+    .opp-summary .opp-facts { margin-bottom: 0; }
     .opp-image {
-      position: relative; display: flex; justify-content: center; align-items: center; width: 100%;
-      height: 220px; padding: 0.8rem; border: 0; background: var(--navy); cursor: zoom-in;
+      flex: 0 0 210px; display: flex; flex-direction: column; align-items: center; gap: 0.6rem;
+      padding: 0.6rem; border: 1px solid rgba(10,22,40,0.1); border-radius: var(--radius-md);
+      background: var(--warm-white); cursor: zoom-in; transition: var(--transition);
     }
-    .opp-image img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; display: block; }
+    .opp-image:hover { border-color: var(--gold); box-shadow: var(--shadow-sm); }
+    .opp-image img { width: 100%; max-height: 260px; object-fit: contain; border-radius: 6px; display: block; }
     .opp-image-zoom {
-      position: absolute; right: 0.8rem; bottom: 0.8rem; display: inline-flex; align-items: center; gap: 0.4rem;
-      padding: 0.35rem 0.7rem; border-radius: 50px; background: rgba(10,22,40,0.75); color: white;
-      font-family: var(--font-ui); font-size: 0.65rem; font-weight: 600; letter-spacing: 0.05em;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      font-family: var(--font-ui); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.05em; color: var(--teal);
     }
+    .opp-image:hover .opp-image-zoom { color: var(--gold-dark); }
 
     .opp-body { padding: 2rem 2.2rem 2.2rem; }
     .opp-heading { font-family: var(--font-heading); font-size: 1.25rem; color: var(--navy); margin-bottom: 1rem; }
@@ -94,6 +105,13 @@
     .opp-ad { display: block; color: inherit; text-decoration: none; }
     .opp-ad + .opp-ad { margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px solid rgba(10,22,40,0.08); }
     .opp-ad img { width: 100%; height: auto; border-radius: var(--radius-md); display: block; }
+    /* Ad with 2+ photos: stacked in one grid cell (box takes the tallest photo's height), cross-fading every 4s */
+    .opp-ad-slider { position: relative; display: grid; }
+    .opp-ad-slider img { grid-area: 1 / 1; align-self: center; opacity: 0; transition: opacity 0.9s ease; }
+    .opp-ad-slider img.active { opacity: 1; }
+    .opp-ad-dots { position: absolute; left: 0; right: 0; bottom: 0.6rem; display: flex; justify-content: center; gap: 0.35rem; pointer-events: none; }
+    .opp-ad-dots span { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.55); box-shadow: 0 0 0 1px rgba(10,22,40,0.25); transition: background 0.3s; }
+    .opp-ad-dots span.active { background: var(--gold); }
     .opp-ad-title { font-family: var(--font-ui); font-size: 0.85rem; font-weight: 700; color: var(--navy); margin-top: 0.7rem; }
     .opp-ad-text { font-size: 0.8rem; color: var(--gray); line-height: 1.55; margin-top: 0.25rem; }
     a.opp-ad:hover .opp-ad-title { color: var(--gold-dark); }
@@ -124,7 +142,9 @@
     }
     @media (max-width: 600px) {
       .opp-body { padding: 1.5rem 1.2rem 1.8rem; }
-      .opp-image { height: 180px; }
+      .opp-summary { flex-direction: column-reverse; align-items: stretch; }
+      .opp-image { flex-basis: auto; flex-direction: row; justify-content: flex-start; }
+      .opp-image img { width: 96px; max-height: 120px; }
       .opp-apply .btn-primary { width: 100%; min-width: 0; }
       .opp-share { width: 100%; }
       .opp-share a, .opp-share button { flex: 1; padding: 0 0.6rem; }
@@ -179,10 +199,14 @@
     <!-- Shown while the opportunity is OPEN -->
     <div class="opp-layout" id="opp-content" hidden>
       <article class="opp-main">
-        <button type="button" class="opp-image" id="opp-image" aria-label="View full image" hidden></button>
         <div class="opp-body">
-          <h2 class="opp-heading" id="opp-details-title">Opportunity Details</h2>
-          <ul class="opp-facts" id="opp-facts"></ul>
+          <div class="opp-summary">
+            <div class="opp-summary-info">
+              <h2 class="opp-heading" id="opp-details-title">Opportunity Details</h2>
+              <ul class="opp-facts" id="opp-facts"></ul>
+            </div>
+            <button type="button" class="opp-image" id="opp-image" aria-label="View full image" hidden></button>
+          </div>
 
           <h2 class="opp-heading" id="opp-description-title">About This Opportunity</h2>
           <div class="job-description" id="opp-description"></div>

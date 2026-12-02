@@ -48,11 +48,9 @@
     var meta = [];
     if (job.type) meta.push('<span class="job-tag type">' + escapeHtml(job.type) + '</span>');
     if (job.location) meta.push('<span class="job-tag location">📍 ' + escapeHtml(job.location) + '</span>');
-    if (job.deadline) {
-      var d = new Date(job.deadline);
-      var dateStr = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-      meta.push('<span class="job-tag deadline">⏳ Deadline: ' + escapeHtml(dateStr) + '</span>');
-    }
+    // Only the deadline wording typed in the Admin Portal is public.
+    var deadlineText = String(job.deadlineText || '').trim();
+    if (deadlineText) meta.push('<span class="job-tag deadline">⏳ Deadline: ' + escapeHtml(deadlineText) + '</span>');
 
     var companyName = job.category === 'EXTERNAL' ? (job.companyName || '') : 'Apex R&M Group';
     var thumb = job.imageUrl

@@ -23,9 +23,18 @@ function stripHtml(html) {
 }
 
 // -> { state: 'open', job } | { state: 'closed' } | { state: 'missing' } | { state: 'error' }
+// Link-preview bots (WhatsApp builds previews on the sender's phone/PC) give
+// up after a few seconds, so: cache the admin answer at Cloudflare's edge for
+// 60s (a closed job disappears from previews within a minute), and never wait
+// more than 6s for a cold admin API.
 async function fetchOpportunity(slug) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 6000);
   try {
-    const res = await fetch(ADMIN_API + '/api/public/careers?slug=' + encodeURIComponent(slug));
+    const res = await fetch(ADMIN_API + '/api/public/careers?slug=' + encodeURIComponent(slug), {
+      signal: controller.signal,
+      cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 60, '404': 60, '410': 60, '500-599': 0 } },
+    });
     if (res.status === 410) return { state: 'closed' };
     if (res.status === 404) return { state: 'missing' };
     if (!res.ok) return { state: 'error' };
@@ -33,6 +42,8 @@ async function fetchOpportunity(slug) {
     return data && data.item ? { state: 'open', job: data.item } : { state: 'missing' };
   } catch (e) {
     return { state: 'error' };
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -43,7 +54,8 @@ function setMeta(rewriter, selector, value) {
 async function serveOpportunity(request, env, url, slug) {
   // Fetch the page from the asset store. '/opportunity' (not '.html') because
   // Cloudflare's default html_handling redirects '/x.html' to '/x'.
-  const assetResponse = await env.ASSETS.fetch(new Request(new URL('/opportunity', url), request));
+  // Fresh request (no Range / If-None-Match from the visitor) so we always get the full 200 page to rewrite.
+  const assetResponse = await env.ASSETS.fetch(new Request(new URL('/opportunity', url), { method: request.method === 'HEAD' ? 'HEAD' : 'GET' }));
   const contentType = assetResponse.headers.get('content-type') || '';
   if (!assetResponse.ok || !contentType.includes('text/html')) return assetResponse;
 
@@ -67,6 +79,8 @@ async function serveOpportunity(request, env, url, slug) {
 
     if (job.imageUrl) {
       setMeta(rewriter, 'meta[property="og:image"]', job.imageUrl);
+      setMeta(rewriter, 'meta[property="og:image:secure_url"]', job.imageUrl);
+      setMeta(rewriter, 'meta[property="og:image:alt"]', job.title);
       setMeta(rewriter, 'meta[name="twitter:image"]', job.imageUrl);
     }
     rewriter.on('link[rel="canonical"]', { element(el) { el.setAttribute('href', pageUrl); } });
@@ -78,10 +92,12 @@ async function serveOpportunity(request, env, url, slug) {
 
   rewriter.on('title', { element(el) { el.setInnerContent(title); } });
   setMeta(rewriter, 'meta[name="description"]', description);
-  setMeta(rewriter, 'meta[property="og:title"]', title);
+  // Preview cards show og:title as the bold headline — keep it to the opportunity itself.
+  const ogTitle = result.state === 'open' ? result.job.title : title;
+  setMeta(rewriter, 'meta[property="og:title"]', ogTitle);
   setMeta(rewriter, 'meta[property="og:description"]', description);
   setMeta(rewriter, 'meta[property="og:url"]', pageUrl);
-  setMeta(rewriter, 'meta[name="twitter:title"]', title);
+  setMeta(rewriter, 'meta[name="twitter:title"]', ogTitle);
   setMeta(rewriter, 'meta[name="twitter:description"]', description);
 
   const transformed = rewriter.transform(assetResponse);
@@ -89,6 +105,7 @@ async function serveOpportunity(request, env, url, slug) {
   // The page changes when the opportunity is edited or closed — never let
   // browsers or shared caches hold on to a stale copy.
   headers.set('Cache-Control', 'no-store');
+  headers.set('Content-Type', 'text/html; charset=utf-8');
   const status = result.state === 'open' ? 200 : 404;
   return new Response(transformed.body, { status, headers });
 }

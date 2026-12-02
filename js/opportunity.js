@@ -106,12 +106,49 @@
     } catch (e) { return null; }
   }
 
+  // An ad's photos: newline-separated `images` (current) or a single `imageUrl` (older saves).
+  function adImages(a) {
+    var list = String(a.images || '').split('\n').map(function (u) { return u.trim(); }).filter(Boolean);
+    if (!list.length && a.imageUrl) list = [a.imageUrl];
+    return list;
+  }
+
+  // One photo -> fixed image. Two or more -> they cross-fade one after another every 4 seconds.
+  function adMediaHtml(images, alt) {
+    if (!images.length) return '';
+    if (images.length === 1) return '<img src="' + escapeHtml(images[0]) + '" alt="' + escapeHtml(alt) + '" loading="lazy">';
+    return '<div class="opp-ad-slider" data-slider>' +
+      images.map(function (src, i) {
+        return '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(alt) + '"' + (i === 0 ? ' class="active"' : ' loading="lazy"') + '>';
+      }).join('') +
+      '<div class="opp-ad-dots">' + images.map(function (_, i) { return '<span' + (i === 0 ? ' class="active"' : '') + '></span>'; }).join('') + '</div>' +
+    '</div>';
+  }
+
+  var sliderTimers = [];
+  function startAdSliders(root) {
+    sliderTimers.forEach(clearInterval);
+    sliderTimers = [];
+    root.querySelectorAll('[data-slider]').forEach(function (slider) {
+      var imgs = slider.querySelectorAll('img');
+      var dots = slider.querySelectorAll('.opp-ad-dots span');
+      var current = 0;
+      sliderTimers.push(setInterval(function () {
+        imgs[current].classList.remove('active');
+        dots[current].classList.remove('active');
+        current = (current + 1) % imgs.length;
+        imgs[current].classList.add('active');
+        dots[current].classList.add('active');
+      }, 4000));
+    });
+  }
+
   function adsBox(layout) {
-    var ads = (layout.ads || []).filter(function (a) { return a.imageUrl || a.title || a.text; });
+    var ads = (layout.ads || []).filter(function (a) { return adImages(a).length || a.title || a.text; });
     if (!ads.length) return '';
     var html = ads.map(function (a) {
       var inner =
-        (a.imageUrl ? '<img src="' + escapeHtml(a.imageUrl) + '" alt="' + escapeHtml(a.title || 'Advertisement') + '" loading="lazy">' : '') +
+        adMediaHtml(adImages(a), a.title || 'Advertisement') +
         (a.title ? '<div class="opp-ad-title">' + escapeHtml(a.title) + '</div>' : '') +
         (a.text ? '<div class="opp-ad-text">' + escapeHtml(a.text) + '</div>' : '');
       var href = safeUrl(a.linkUrl);
@@ -154,14 +191,30 @@
     }).join('');
   }
 
-  function applyLayout(layout) {
-    setText('opp-details-title', layout.detailsTitle);
-    setText('opp-description-title', layout.descriptionTitle);
-    setText('opp-apply-label', layout.applyLabel);
-    setText('opp-share-title', layout.shareTitle);
+  // The shared layout from the Admin Portal, and this opportunity's own text
+  // overrides (set per opportunity in its edit form). Overrides win when filled.
+  var currentLayout = DEFAULT_LAYOUT;
+  var jobLabels = {};
+
+  function label(key) {
+    var own = jobLabels && typeof jobLabels[key] === 'string' ? jobLabels[key].trim() : '';
+    return own || currentLayout[key] || DEFAULT_LAYOUT[key] || '';
+  }
+
+  function applyLabels() {
+    setText('opp-details-title', label('detailsTitle'));
+    setText('opp-description-title', label('descriptionTitle'));
+    setText('opp-apply-label', label('applyLabel'));
+    setText('opp-share-title', label('shareTitle'));
+    var noteText = label('applyNote');
     var note = byId('opp-apply-note');
-    note.textContent = layout.applyNote || '';
-    note.hidden = !layout.applyNote;
+    note.textContent = noteText;
+    note.hidden = !noteText;
+  }
+
+  function applyLayout(layout) {
+    currentLayout = layout;
+    applyLabels();
 
     var builders = { ads: adsBox, follow: followBox, info: infoBoxes };
     var order = (layout.sidebarOrder || DEFAULT_LAYOUT.sidebarOrder).filter(function (k) { return builders[k]; });
@@ -169,6 +222,7 @@
     var aside = byId('opp-aside');
     aside.innerHTML = html;
     aside.hidden = !html;
+    startAdSliders(aside);
     byId('opp-content').classList.toggle('no-aside', !html);
   }
 
@@ -249,7 +303,11 @@
 
   function render(job, apiBase) {
     var company = job.category === 'EXTERNAL' ? (job.companyName || '') : 'Apex SRM Group';
-    var deadline = job.deadline ? formatDate(job.deadline, true) : '';
+    // Only the deadline wording typed in the Admin Portal is shown; the real
+    // closing date/time is never sent to the website.
+    var deadline = String(job.deadlineText || '').trim();
+    jobLabels = job.pageLabels && typeof job.pageLabels === 'object' ? job.pageLabels : {};
+    applyLabels();
     var shareUrl = SITE_ORIGIN + '/careers/' + encodeURIComponent(job.slug);
 
     document.title = job.title + ' | Careers at APEX SRM GROUP Ltd';
@@ -277,7 +335,6 @@
     // Details first, right under the photo.
     var facts = [];
     if (company) facts.push(fact('fa-building', 'Organisation', company));
-    if (job.department) facts.push(fact('fa-layer-group', 'Department', job.department));
     if (job.type) facts.push(fact('fa-briefcase', 'Type', job.type));
     if (job.location) facts.push(fact('fa-location-dot', 'Location', job.location));
     if (job.createdAt) facts.push(fact('fa-calendar-plus', 'Posted', formatDate(job.createdAt, false)));
@@ -296,7 +353,7 @@
     apply.addEventListener('click', function () { trackApplyClick(apiBase, job.id); });
     var deadlineEl = byId('opp-apply-deadline');
     if (deadline) {
-      deadlineEl.textContent = 'Applications close on ' + deadline;
+      deadlineEl.textContent = 'Deadline: ' + deadline;
       deadlineEl.hidden = false;
     }
 
