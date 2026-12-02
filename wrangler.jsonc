@@ -9,7 +9,7 @@
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
-    "run_worker_first": ["/careers", "/careers.html"]
+    "run_worker_first": ["/careers", "/careers.html", "/careers/*"]
   },
   "compatibility_flags": [
     "nodejs_compat"

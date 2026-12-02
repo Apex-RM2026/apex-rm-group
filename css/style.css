@@ -1605,6 +1605,20 @@ a.job-title:hover { color: var(--gold); text-decoration: underline; }
 .job-tag.type { background: rgba(26,107,138,0.1); color: var(--teal); }
 .job-tag.location { background: rgba(201,168,76,0.1); color: var(--gold-dark); }
 .job-tag.deadline { background: rgba(44,62,80,0.1); color: var(--slate); }
+/* Careers list: each card links to the opportunity's own page (/careers/<slug>) */
+.job-card-link { text-decoration: none; color: inherit; cursor: pointer; justify-content: flex-start; }
+.job-card-link:hover { transform: translateY(-2px); }
+.job-card-link .job-info { flex: 1; min-width: 0; }
+.job-card-link:hover .job-title { color: var(--gold-dark); }
+.job-thumb { width: 72px; height: 72px; flex-shrink: 0; object-fit: cover; border-radius: var(--radius-md); background: var(--navy); }
+.job-company { font-family: var(--font-ui); font-size: 0.85rem; font-weight: 600; color: var(--gold-dark); margin: 0.15rem 0 0.5rem; }
+.job-view {
+  flex-shrink: 0; display: inline-flex; align-items: center; gap: 0.45rem;
+  font-family: var(--font-ui); font-size: 0.72rem; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--navy);
+  transition: color var(--transition), gap var(--transition);
+}
+.job-card-link:hover .job-view { color: var(--gold-dark); gap: 0.7rem; }
 /* List formatting inside job descriptions */
 .job-description ul, .job-description ol { padding-left: 1.5rem; margin: 0.5rem 0; }
 .job-description ul { list-style-type: disc; }
@@ -1830,6 +1844,9 @@ a.job-title:hover { color: var(--gold); text-decoration: underline; }
 
   /* Jobs */
   .job-card { flex-direction: column; align-items: flex-start; gap: 0.8rem; }
+  .job-card-link { flex-direction: row; flex-wrap: wrap; align-items: flex-start; padding: 1.2rem; }
+  .job-thumb { width: 56px; height: 56px; }
+  .job-card-link .job-view { width: 100%; }
 
   /* Newsletter */
   .newsletter-form        { flex-direction: column; }

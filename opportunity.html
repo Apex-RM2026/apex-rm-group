@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-15X78E4SV6"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-15X78E4SV6');
+</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- This page is served at /careers/<slug> (see worker.js), so every relative
+       link below must resolve from the site root, not from /careers/. -->
+  <base href="/">
+  <title>Opportunity | Careers at APEX SRM GROUP Ltd</title>
+  <meta name="description" content="Explore this opportunity at Apex SRM Group — Africa's premier spatial consulting firm.">
+  <meta property="og:title" content="Opportunity | Careers at APEX SRM GROUP Ltd">
+  <meta property="og:description" content="Explore this opportunity at Apex SRM Group — Africa's premier spatial consulting firm.">
+  <meta property="og:url" content="https://apexrmgroup.com/careers">
+  <meta property="og:image" content="https://apexrmgroup.com/Images/Index/favicon.png">
+  <meta property="og:type" content="article">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Opportunity | Careers at APEX SRM GROUP Ltd">
+  <meta name="twitter:description" content="Explore this opportunity at Apex SRM Group — Africa's premier spatial consulting firm.">
+  <meta name="twitter:image" content="https://apexrmgroup.com/Images/Index/favicon.png">
+  <link rel="canonical" href="https://apexrmgroup.com/careers">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600&family=Montserrat:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" type="image/png" href="Images/Index/favicon.png" data-cms-setting-href="favicon_url">
+  <style>
+    [hidden] { display: none !important; }
+    .opp-hero { padding: 8.5rem 0 3rem; }
+    .opp-hero h1 { font-size: clamp(1.7rem, 3.6vw, 2.6rem); margin-bottom: 0.6rem; }
+    .opp-company { font-family: var(--font-ui); font-size: 0.95rem; font-weight: 600; color: var(--gold); margin-bottom: 1.2rem; }
+    .opp-hero .job-meta { gap: 0.5rem; }
+    .opp-hero .job-tag { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.85); padding: 0.35rem 0.8rem; }
+    .opp-hero .job-tag.deadline { background: rgba(201,168,76,0.18); color: var(--gold-light); }
+
+    .opp-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 2rem; align-items: start; }
+    .opp-main, .opp-aside-card { background: white; border: 1px solid rgba(10,22,40,0.08); border-radius: var(--radius-lg); }
+    .opp-main { overflow: hidden; }
+    .opp-image { background: var(--navy); display: flex; justify-content: center; }
+    .opp-image img { width: 100%; max-height: 560px; object-fit: contain; display: block; }
+    .opp-body { padding: 2rem 2.2rem 2.4rem; }
+    .opp-body h2 { font-family: var(--font-heading); font-size: 1.3rem; color: var(--navy); margin-bottom: 1rem; }
+    .opp-body .job-description { line-height: 1.85; color: var(--text-body); font-size: 0.95rem; overflow-wrap: anywhere; }
+    .opp-body .job-description img { max-width: 100%; height: auto; }
+    .opp-body .job-description p { margin-bottom: 0.9rem; }
+
+    .opp-aside { position: sticky; top: 6.5rem; display: flex; flex-direction: column; gap: 1rem; }
+    .opp-aside-card { padding: 1.6rem; }
+    .opp-aside-card h3 { font-family: var(--font-ui); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gray); margin-bottom: 1rem; }
+    .opp-facts { list-style: none; display: flex; flex-direction: column; gap: 0.85rem; margin-bottom: 1.5rem; }
+    .opp-facts li { display: flex; gap: 0.75rem; align-items: flex-start; font-size: 0.88rem; color: var(--text-body); }
+    .opp-facts i { color: var(--gold-dark); width: 1rem; margin-top: 0.2rem; text-align: center; }
+    .opp-facts small { display: block; font-family: var(--font-ui); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray); }
+    .opp-aside .btn-primary { width: 100%; justify-content: center; }
+    .opp-share { display: flex; gap: 0.5rem; }
+    .opp-share a, .opp-share button {
+      flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      min-height: 42px; border-radius: var(--radius-md); border: 1px solid rgba(10,22,40,0.12);
+      background: white; color: var(--navy); font-family: var(--font-ui); font-size: 0.72rem; font-weight: 600;
+      cursor: pointer; transition: var(--transition);
+    }
+    .opp-share a:hover, .opp-share button:hover { border-color: var(--gold); color: var(--gold-dark); }
+    .opp-back { display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--font-ui); font-size: 0.78rem; font-weight: 600; color: var(--teal); }
+    .opp-back:hover { color: var(--gold-dark); }
+
+    .opp-state { max-width: 560px; margin: 0 auto; text-align: center; background: white; border: 1px solid rgba(10,22,40,0.08); border-radius: var(--radius-lg); padding: 3rem 2rem; }
+    .opp-state-icon { font-size: 2.2rem; color: var(--gold); margin-bottom: 1rem; }
+    .opp-state h2 { font-family: var(--font-heading); font-size: 1.5rem; color: var(--navy); margin-bottom: 0.7rem; }
+    .opp-state p { color: var(--gray); line-height: 1.7; margin-bottom: 1.6rem; }
+
+    @media (max-width: 900px) {
+      .opp-layout { grid-template-columns: 1fr; }
+      .opp-aside { position: static; order: -1; }
+    }
+    @media (max-width: 600px) {
+      .opp-body { padding: 1.5rem 1.2rem 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+<div id="scroll-progress"></div>
+
+<nav id="navbar">
+     <a href="index.html" class="nav-logo">
+    <img src="Images/Index/favicon.png" alt="APEX SRM GROUP Logo" class="site-logo" data-cms-setting-src="logo_url">
+  <span class="diamond">◆</span><div class="nav-logo-text"><span class="nav-logo-name">APEX SRM GROUP</span><span class="nav-logo-tagline">Spatial Intelligence. Strategic Growth.</span></div></a>
+  <ul class="nav-links"><li><a href="index.html">Home</a></li><li><a href="about.html">About</a></li><li><a href="services.html">Services</a></li><li><a href="sectors.html">Sectors</a></li><li><a href="careers.html">Careers</a></li><li><a href="tools.html">Tools</a></li><li><a href="team.html">Team</a></li><li><a href="contact.html" class="nav-cta">Contact</a></li><li><a href="https://admin.apexrmgroup.com" class="nav-admin-link" target="_blank" rel="noopener" title="Sign in"><span>Sign in</span></a></li></ul>
+  <button class="nav-toggle"><span></span><span></span><span></span></button>
+</nav>
+<div class="nav-backdrop"></div>
+<div class="nav-mobile">
+  <div class="nav-mobile-body">
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="services.html">Services</a>
+    <a href="sectors.html">Sectors</a>
+    <a href="careers.html">Careers</a>
+    <a href="tools.html">Tools</a>
+    <a href="team.html">Team</a>
+    <a href="contact.html" class="mobile-cta">Contact</a>
+    <a href="https://admin.apexrmgroup.com" class="nav-admin-link-mobile" target="_blank" rel="noopener">Sign in</a>
+  </div>
+  <div class="nav-mobile-footer">
+    <i class="fa-solid fa-location-dot"></i>
+    <span>Kigali, Rwanda &bull; Africa</span>
+  </div>
+</div>
+
+<!-- OPPORTUNITY HEADER -->
+<div class="page-hero opp-hero">
+  <div class="page-hero-overlay"></div>
+  <div class="container">
+    <div class="page-hero-content">
+      <div class="page-hero-breadcrumb"><a href="index.html">Home</a><span>/</span><a href="careers.html">Careers</a><span>/</span><span id="opp-crumb">Opportunity</span></div>
+      <h1 id="opp-title">Loading opportunity…</h1>
+      <div class="opp-company" id="opp-company"></div>
+      <div class="job-meta" id="opp-tags"></div>
+    </div>
+  </div>
+</div>
+
+<section style="background:var(--warm-white);padding-top:3rem;">
+  <div class="container">
+
+    <!-- Shown while the opportunity is OPEN -->
+    <div class="opp-layout" id="opp-content" hidden>
+      <article class="opp-main">
+        <div class="opp-image" id="opp-image" hidden></div>
+        <div class="opp-body">
+          <h2>About This Opportunity</h2>
+          <div class="job-description" id="opp-description"></div>
+        </div>
+      </article>
+
+      <aside class="opp-aside">
+        <div class="opp-aside-card">
+          <h3>Opportunity Details</h3>
+          <ul class="opp-facts" id="opp-facts"></ul>
+          <a class="btn-primary" id="opp-apply" href="#" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-paper-plane"></i> Apply Now</a>
+        </div>
+        <div class="opp-aside-card">
+          <h3>Share This Opportunity</h3>
+          <div class="opp-share">
+            <a id="opp-share-whatsapp" href="#" target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+            <a id="opp-share-linkedin" href="#" target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn"><i class="fa-brands fa-linkedin-in"></i> LinkedIn</a>
+            <button type="button" id="opp-share-copy"><i class="fa-solid fa-link"></i> <span>Copy</span></button>
+          </div>
+        </div>
+        <a class="opp-back" href="careers.html"><i class="fa-solid fa-arrow-left"></i> All opportunities</a>
+      </aside>
+    </div>
+
+    <!-- Shown when the opportunity is closed, missing, or can't be loaded -->
+    <div class="opp-state" id="opp-state" hidden>
+      <div class="opp-state-icon"><i class="fa-solid fa-hourglass-end" id="opp-state-icon"></i></div>
+      <h2 id="opp-state-title">This opportunity is no longer open</h2>
+      <p id="opp-state-text">Applications for this opportunity have closed. Take a look at the opportunities that are open right now.</p>
+      <a class="btn-primary" href="careers.html"><i class="fa-solid fa-briefcase"></i> View current opportunities</a>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===================== FOOTER ===================== -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <span class="diamond">◆</span>
+          <span class="footer-logo-name" data-cms-setting="company_name">APEX SRM GROUP Ltd</span>
+        </div>
+        <p class="footer-desc" data-cms-setting="company_description">Africa's premier spatial consulting firm — empowering governments, organisations, and communities with cutting-edge spatial intelligence and strategic advisory services.</p>
+        <div class="footer-social" id="footer-social"></div>
+      </div>
+      <div class="footer-col">
+        <h4>Services</h4>
+        <ul>
+          <li><a href="services.html#gis">GIS & Spatial Analysis</a></li>
+          <li><a href="services.html#remote-sensing">Remote Sensing & EO</a></li>
+          <li><a href="services.html#land-admin">Land Administration</a></li>
+          <li><a href="services.html#environment">Environmental Consulting</a></li>
+          <li><a href="services.html#infrastructure">Infrastructure Planning</a></li>
+          <li><a href="services.html#capacity">Capacity Building</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="projects.html">Projects</a></li>
+          <li><a href="resources.html">Resources</a></li>
+          <li><a href="careers.html">Careers</a></li>
+          <li><a href="insights.html">Insights</a></li>
+          <li><a href="tools.html">Tools</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <div class="footer-contact-item"><i class="fa-solid fa-location-dot"></i><span data-cms-setting="contact_address">Kigali, Rwanda (HQ)</span></div>
+        <div class="footer-contact-item"><i class="fa-solid fa-envelope"></i><a href="mailto:info@apexrmgroup.com" data-cms-setting="contact_email" data-cms-setting-mailto="contact_email">info@apexrmgroup.com</a></div>
+        <div class="footer-contact-item"><i class="fa-solid fa-phone"></i><a href="tel:+250787523890" data-cms-setting="contact_phone" data-cms-setting-tel="contact_phone">+250 787 523 890</a></div>
+        <div class="footer-contact-item"><i class="fa-brands fa-whatsapp"></i><a href="https://wa.me/250787523890" data-cms-setting-href="contact_whatsapp">WhatsApp Us</a></div>
+        <h4 style="margin-top:1.5rem;">Newsletter</h4>
+        <form class="newsletter-form" onsubmit="return false;">
+          <input type="email" placeholder="Your email address">
+          <button type="submit">Subscribe</button>
+        </form>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 Apex SRM Group Ltd. All rights reserved. Kigali, Rwanda.</p>
+      <div class="footer-legal">
+        <a href="Privacy Policy.html">Privacy Policy</a>
+        <a href="Terms of Service.html">Terms of Service</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<button id="scroll-top"><i class="fa-solid fa-chevron-up"></i></button>
+<a id="whatsapp-btn" href="https://wa.me/250787523890" data-cms-setting-href="contact_whatsapp" target="_blank"><i class="fa-brands fa-whatsapp"></i></a>
+<script src="js/script.js"></script>
+<script src="js/cms-loader.js" data-api="https://admin.apexrmgroup.com" data-page="opportunity"></script>
+<script src="js/opportunity.js"></script>
+</body>
+</html>

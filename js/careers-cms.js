@@ -1,13 +1,21 @@
 /* ════════════════════════════════════════════════════════════════
    CAREERS — dynamic job listings (All / Internal / External tabs)
-   Pulls open vacancies from the Admin Portal. Apply Now always links
-   out to the admin-configured URL (or a mailto fallback) and reports
-   the click back to the portal for tracking. Supports deep-linking
-   to a single job via ?job=<slug>.
+   Pulls open vacancies from the Admin Portal. Each card links to the
+   opportunity's own page at /careers/<slug> (opportunity.html, served
+   by worker.js), which holds the photo, full description and the
+   Apply Now button. Old ?job=<slug> links are forwarded there.
    Fails silently to the static fallback markup if the API is unreachable.
    ════════════════════════════════════════════════════════════════ */
 (function () {
-  var FALLBACK_MAILTO = 'mailto:info@apexrmgroup.com?subject=Opportunity%20Application';
+  // Links shared before opportunities had their own pages used
+  // careers?job=<slug>; worker.js redirects those on the live site, and
+  // this covers anywhere the worker doesn't run.
+  var legacySlug = new URLSearchParams(window.location.search).get('job');
+  if (legacySlug) {
+    window.location.replace('/careers/' + encodeURIComponent(legacySlug));
+    return;
+  }
+
   var allJobs = [];
   var apiBase = '';
   var activeTab = 'all';
@@ -30,17 +38,13 @@
     return icon ? escapeHtml(icon) : '';
   }
 
-  function trackApplyClick(jobId) {
-    if (!apiBase || !jobId) return;
-    fetch(apiBase + '/api/public/careers/' + jobId + '/track-apply', { method: 'POST', mode: 'cors' }).catch(function () {});
+  function opportunityUrl(job) {
+    return '/careers/' + encodeURIComponent(job.slug);
   }
 
-  function applyButtonHtml(job) {
-    var href = job.externalUrl || FALLBACK_MAILTO;
-    return '<a class="btn-primary apply-now-btn" href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer" data-job-id="' + escapeHtml(job.id) + '" style="white-space:nowrap;">Apply Now</a>';
-  }
-
-  function jobCardHtml(job, idx) {
+  // The whole card is a link to the opportunity's own page — no more
+  // expanding the description inside the list.
+  function jobCardHtml(job) {
     var meta = [];
     if (job.type) meta.push('<span class="job-tag type">' + escapeHtml(job.type) + '</span>');
     if (job.location) meta.push('<span class="job-tag location">📍 ' + escapeHtml(job.location) + '</span>');
@@ -49,116 +53,31 @@
       var dateStr = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
       meta.push('<span class="job-tag deadline">⏳ Deadline: ' + escapeHtml(dateStr) + '</span>');
     }
-    var detailsId = 'job-details-' + idx;
-    var hasDescription = job.description && job.description.replace(/<[^>]*>/g, '').trim().length > 0;
-    var shareUrl = job.slug ? ('?job=' + encodeURIComponent(job.slug)) : '#';
-    var imageHtml = job.imageUrl
-      ? '<img src="' + escapeHtml(job.imageUrl) + '" alt="" loading="lazy" style="float:right;width:320px;max-width:46%;margin:0 0 1.2rem 1.8rem;border-radius:10px;object-fit:contain;display:block;">'
-      : '';
-
-    // The job title itself is the link to the job opportunity (not a separate
-    // "View Details" button) — clicking it toggles the description below.
-    var titleHtml = hasDescription
-      ? '<a class="job-title view-details-btn" href="' + escapeHtml(shareUrl) + '" data-target="' + detailsId + '" style="display:block;text-decoration:none;color:inherit;cursor:pointer;">' + escapeHtml(job.title) + '</a>'
-      : '<div class="job-title">' + escapeHtml(job.title) + '</div>';
-
-    var headerAction = hasDescription ? '' : applyButtonHtml(job);
-
-    var detailsPanel = hasDescription
-      ? '<div id="' + detailsId + '" class="job-description" style="display:none;margin-top:1rem;padding-top:1rem;border-top:1px solid rgba(10,22,40,0.08);line-height:1.8;overflow:hidden;">' +
-          imageHtml +
-          job.description +
-          '<div style="clear:both;margin-top:1.2rem;">' + applyButtonHtml(job) + '</div>' +
-        '</div>'
-      : '';
 
     var companyName = job.category === 'EXTERNAL' ? (job.companyName || '') : 'Apex R&M Group';
+    var thumb = job.imageUrl
+      ? '<img class="job-thumb" src="' + escapeHtml(job.imageUrl) + '" alt="" loading="lazy">'
+      : '';
 
     return (
-      '<div class="job-card reveal" id="job-' + escapeHtml(job.slug || '') + '" data-category="' + escapeHtml(job.category || 'INTERNAL') + '" style="flex-direction:column;align-items:stretch;">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">' +
-          '<div class="job-info">' +
-            titleHtml +
-            (companyName ? '<div class="job-company" style="font-size:0.85rem;color:var(--gold-d,#9c7a1e);font-weight:600;margin:0.15rem 0 0.3rem;">' + escapeHtml(companyName) + '</div>' : '') +
-            '<div class="job-meta">' + meta.join('') + '</div>' +
-          '</div>' +
-          (headerAction ? '<div style="display:flex;gap:0.6rem;flex-shrink:0;">' + headerAction + '</div>' : '') +
+      '<a class="job-card job-card-link" href="' + escapeHtml(opportunityUrl(job)) + '" data-category="' + escapeHtml(job.category || 'INTERNAL') + '">' +
+        thumb +
+        '<div class="job-info">' +
+          '<div class="job-title">' + escapeHtml(job.title) + '</div>' +
+          (companyName ? '<div class="job-company">' + escapeHtml(companyName) + '</div>' : '') +
+          '<div class="job-meta">' + meta.join('') + '</div>' +
         '</div>' +
-        detailsPanel +
-      '</div>'
+        '<span class="job-view">View opportunity <i class="fa-solid fa-arrow-right"></i></span>' +
+      '</a>'
     );
   }
-
-  // Scrolls so the job's title lands just below the fixed navbar — not
-  // "no scroll" (the title may be off-screen, e.g. via a deep link) and not
-  // scrolled toward the description (which used block:'center' and dragged
-  // the whole card, description included, up the page).
-  function scrollToJobTitle(card) {
-    var titleEl = card.querySelector('.job-title') || card;
-    var navbar = document.getElementById('navbar');
-    var offset = (navbar ? navbar.offsetHeight : 0) + 16;
-    var top = titleEl.getBoundingClientRect().top + window.pageYOffset - offset;
-    window.scrollTo({ top: top, behavior: 'smooth' });
-  }
-
-  function closeAllJobDetails(list) {
-    list.querySelectorAll('.job-description').forEach(function (panel) {
-      panel.style.display = 'none';
-    });
-    list.querySelectorAll('.job-card').forEach(function (card) {
-      card.classList.remove('details-open');
-    });
-    history.replaceState(null, '', window.location.pathname);
-  }
-
-  function wireJobCardEvents(list) {
-    // The whole card is the click target to open a job's description —
-    // not just its title. Clicking inside an already-open card (including
-    // its expanded description text) is a no-op rather than closing it;
-    // only a genuine click outside the card closes it (see the
-    // document-level listener below).
-    list.querySelectorAll('.job-card').forEach(function (card) {
-      var details = card.querySelector('.job-description');
-      if (!details) return; // nothing to expand — no Apply Now-only card
-      var titleLink = card.querySelector('.view-details-btn');
-      card.style.cursor = 'pointer';
-
-      card.addEventListener('click', function (e) {
-        if (e.target.closest('.apply-now-btn')) return; // let Apply Now navigate normally
-        if (card.classList.contains('details-open')) return; // already open — leave it open
-        e.preventDefault();
-
-        closeAllJobDetails(list);
-        details.style.display = 'block';
-        card.classList.add('details-open');
-        scrollToJobTitle(card);
-        if (titleLink) history.replaceState(null, '', titleLink.getAttribute('href'));
-      });
-    });
-
-    list.querySelectorAll('.apply-now-btn').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        trackApplyClick(btn.getAttribute('data-job-id'));
-      });
-    });
-  }
-
-  // Bound once (not per-render, since renderJobsList() re-runs on every tab
-  // switch) — clicking anywhere outside the currently-open job's card closes
-  // its description, so other opportunities are easy to get back to.
-  document.addEventListener('click', function (e) {
-    var list = document.getElementById('jobs-list');
-    if (!list) return;
-    var openCard = list.querySelector('.job-card.details-open');
-    if (!openCard || openCard.contains(e.target)) return;
-    closeAllJobDetails(list);
-  });
 
   function renderJobsList() {
     var list = document.getElementById('jobs-list');
     if (!list) return;
 
     var jobs = allJobs.filter(function (j) {
+      if (!j.slug) return false;
       if (activeTab === 'internal') return j.category !== 'EXTERNAL';
       if (activeTab === 'external') return j.category === 'EXTERNAL';
       return true;
@@ -170,25 +89,6 @@
     }
 
     list.innerHTML = jobs.map(jobCardHtml).join('');
-    wireJobCardEvents(list);
-    expandDeepLinkedJob(list);
-  }
-
-  function expandDeepLinkedJob(list) {
-    var params = new URLSearchParams(window.location.search);
-    var slug = params.get('job');
-    if (!slug) return;
-    var card = document.getElementById('job-' + slug);
-    if (!card || !list.contains(card)) return;
-
-    var details = card.querySelector('.job-description');
-    if (details) {
-      details.style.display = 'block';
-      card.classList.add('details-open');
-    }
-    // Scroll to the job's title (not its description) so a shared link
-    // brings the right opening into view without jumping past it.
-    setTimeout(function () { scrollToJobTitle(card); }, 50);
   }
 
   function wireTabs() {
