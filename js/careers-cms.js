@@ -75,26 +75,6 @@
     return String(job.categoryLabel || '').trim() || (job.category === 'EXTERNAL' ? 'External Opportunities' : 'Internal Opportunities');
   }
 
-  // Tab order from Admin Portal → Careers → Categories; null until loaded.
-  var categoryOrder = null;
-
-  // "All Opportunities" + every category (in the admin's order) that has at
-  // least one open opportunity. Rebuilt whenever jobs or the order arrive.
-  function renderTabs() {
-    var tabsEl = document.getElementById('jobs-tabs');
-    if (!tabsEl) return;
-    var used = [];
-    allJobs.forEach(function (j) { var c = categoryOf(j); if (used.indexOf(c) === -1) used.push(c); });
-    var ordered = (categoryOrder || []).filter(function (c) { return used.indexOf(c) !== -1; });
-    used.forEach(function (c) { if (ordered.indexOf(c) === -1) ordered.push(c); });
-    if (activeTab !== 'all' && ordered.indexOf(activeTab) === -1) activeTab = 'all';
-
-    var tabs = [{ key: 'all', label: 'All Opportunities' }].concat(ordered.map(function (c) { return { key: c, label: c }; }));
-    tabsEl.innerHTML = tabs.map(function (t) {
-      return '<button type="button" class="jobs-tab-btn' + (t.key === activeTab ? ' active' : '') + '" data-tab="' + escapeHtml(t.key) + '">' + escapeHtml(t.label) + '</button>';
-    }).join('');
-  }
-
   function renderJobsList() {
     var list = document.getElementById('jobs-list');
     if (!list) return;
@@ -112,17 +92,118 @@
     list.innerHTML = jobs.map(jobCardHtml).join('');
   }
 
+  // Category order from the Admin Portal (PageContent careers/categories); null until loaded.
+  var categoryOrder = null;
+
+  // Choices for the category dropdown: "All Opportunities" + every category
+  // (in the admin's order) that has at least one open opportunity, with counts.
+  var pickerOptions = [{ key: 'all', label: 'All Opportunities', count: 0 }];
+  var pickerHighlight = 0;
+
+  function pickerEls() {
+    var root = document.getElementById('jobs-category');
+    if (!root) return null;
+    return {
+      root: root,
+      btn: root.querySelector('.cat-picker-btn'),
+      value: root.querySelector('.cat-picker-value'),
+      panel: root.querySelector('.cat-picker-panel'),
+      search: root.querySelector('.cat-picker-search input'),
+      list: root.querySelector('.cat-picker-list'),
+    };
+  }
+
+  function renderTabs() {
+    var els = pickerEls();
+    if (!els) return;
+    var counts = {};
+    var used = [];
+    allJobs.forEach(function (j) {
+      if (!j.slug) return;
+      var c = categoryOf(j);
+      if (!counts[c]) { counts[c] = 0; used.push(c); }
+      counts[c]++;
+    });
+    var ordered = (categoryOrder || []).filter(function (c) { return used.indexOf(c) !== -1; });
+    used.forEach(function (c) { if (ordered.indexOf(c) === -1) ordered.push(c); });
+    if (activeTab !== 'all' && ordered.indexOf(activeTab) === -1) activeTab = 'all';
+
+    var total = used.reduce(function (sum, c) { return sum + counts[c]; }, 0);
+    pickerOptions = [{ key: 'all', label: 'All Opportunities', count: total }].concat(
+      ordered.map(function (c) { return { key: c, label: c, count: counts[c] }; })
+    );
+    var current = pickerOptions.filter(function (o) { return o.key === activeTab; })[0] || pickerOptions[0];
+    els.value.innerHTML = escapeHtml(current.label) + '<span class="cat-picker-count">(' + current.count + ')</span>';
+    if (!els.panel.hidden) renderPickerList();
+  }
+
+  function filteredOptions() {
+    var els = pickerEls();
+    var q = els ? els.search.value.trim().toLowerCase() : '';
+    if (!q) return pickerOptions;
+    return pickerOptions.filter(function (o) { return o.label.toLowerCase().indexOf(q) !== -1; });
+  }
+
+  function renderPickerList() {
+    var els = pickerEls();
+    if (!els) return;
+    var opts = filteredOptions();
+    if (pickerHighlight >= opts.length) pickerHighlight = Math.max(0, opts.length - 1);
+    els.list.innerHTML = opts.length
+      ? opts.map(function (o, i) {
+          return '<li role="option" data-key="' + escapeHtml(o.key) + '" aria-selected="' + (o.key === activeTab) + '"' +
+            (i === pickerHighlight ? ' class="highlight"' : '') + '>' +
+            '<span>' + escapeHtml(o.label) + '<span class="cat-picker-count">(' + o.count + ')</span></span></li>';
+        }).join('')
+      : '<li class="empty">No matching category</li>';
+  }
+
+  function openPicker() {
+    var els = pickerEls();
+    if (!els) return;
+    els.panel.hidden = false;
+    els.btn.setAttribute('aria-expanded', 'true');
+    els.search.value = '';
+    pickerHighlight = Math.max(0, pickerOptions.map(function (o) { return o.key; }).indexOf(activeTab));
+    renderPickerList();
+    els.search.focus();
+  }
+
+  function closePicker(focusButton) {
+    var els = pickerEls();
+    if (!els || els.panel.hidden) return;
+    els.panel.hidden = true;
+    els.btn.setAttribute('aria-expanded', 'false');
+    if (focusButton) els.btn.focus();
+  }
+
+  function selectCategory(key) {
+    activeTab = key || 'all';
+    closePicker(true);
+    renderTabs();
+    renderJobsList();
+  }
+
   function wireTabs() {
-    var tabsEl = document.getElementById('jobs-tabs');
-    if (!tabsEl) return;
-    // Delegated: the tab buttons are re-created whenever categories change.
-    tabsEl.addEventListener('click', function (e) {
-      var btn = e.target.closest('.jobs-tab-btn');
-      if (!btn) return;
-      tabsEl.querySelectorAll('.jobs-tab-btn').forEach(function (b) { b.classList.remove('active'); });
-      btn.classList.add('active');
-      activeTab = btn.getAttribute('data-tab') || 'all';
-      renderJobsList();
+    var els = pickerEls();
+    if (!els) return;
+    els.btn.addEventListener('click', function () {
+      if (els.panel.hidden) openPicker(); else closePicker(false);
+    });
+    els.search.addEventListener('input', function () { pickerHighlight = 0; renderPickerList(); });
+    els.search.addEventListener('keydown', function (e) {
+      var opts = filteredOptions();
+      if (e.key === 'ArrowDown') { e.preventDefault(); pickerHighlight = Math.min(opts.length - 1, pickerHighlight + 1); renderPickerList(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); pickerHighlight = Math.max(0, pickerHighlight - 1); renderPickerList(); }
+      else if (e.key === 'Enter') { e.preventDefault(); if (opts[pickerHighlight]) selectCategory(opts[pickerHighlight].key); }
+      else if (e.key === 'Escape') { e.preventDefault(); closePicker(true); }
+    });
+    els.list.addEventListener('click', function (e) {
+      var li = e.target.closest('li[data-key]');
+      if (li) selectCategory(li.getAttribute('data-key'));
+    });
+    document.addEventListener('click', function (e) {
+      if (!els.root.contains(e.target)) closePicker(false);
     });
   }
 

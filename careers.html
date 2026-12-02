@@ -48,9 +48,24 @@
       transform:translateY(-50%); font-size:14rem;
       color:rgba(201,168,76,0.05); line-height:1;
     }
-    .jobs-tab-btn { font-family:var(--font-ui); font-size:0.82rem; font-weight:600; letter-spacing:0.03em; padding:0.55rem 1.2rem; border-radius:30px; border:1.5px solid rgba(10,22,40,0.15); background:white; color:var(--navy); cursor:pointer; transition:var(--transition); }
-    .jobs-tab-btn:hover { border-color:var(--gold); color:var(--gold-d); }
-    .jobs-tab-btn.active { background:var(--navy); border-color:var(--navy); color:white; }
+    /* Searchable category dropdown above the opportunities list */
+    .cat-picker { position:relative; display:flex; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-bottom:1.5rem; max-width:460px; }
+    .cat-picker-caption { font-family:var(--font-ui); font-size:0.7rem; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:var(--gray); }
+    .cat-picker-btn { flex:1; min-width:220px; display:flex; align-items:center; justify-content:space-between; gap:0.8rem; padding:0.7rem 1.1rem; border-radius:var(--radius-md); border:1.5px solid rgba(10,22,40,0.15); background:white; color:var(--navy); font-family:var(--font-ui); font-size:0.85rem; font-weight:600; cursor:pointer; text-align:left; transition:var(--transition); }
+    .cat-picker-btn:hover, .cat-picker-btn[aria-expanded="true"] { border-color:var(--gold); }
+    .cat-picker-btn .fa-chevron-down { font-size:0.75rem; color:var(--gray); transition:transform var(--transition); }
+    .cat-picker-btn[aria-expanded="true"] .fa-chevron-down { transform:rotate(180deg); }
+    .cat-picker-count { font-weight:500; color:var(--gray); margin-left:0.35rem; }
+    .cat-picker-panel { position:absolute; top:calc(100% + 0.4rem); right:0; left:0; z-index:50; background:white; border:1px solid rgba(10,22,40,0.12); border-radius:var(--radius-md); box-shadow:var(--shadow-md); overflow:hidden; }
+    .cat-picker-search { display:flex; align-items:center; gap:0.6rem; padding:0 0.9rem; border-bottom:1px solid rgba(10,22,40,0.08); color:var(--gray); }
+    .cat-picker-search input { flex:1; border:0; outline:none; padding:0.75rem 0; font-family:var(--font-body); font-size:0.9rem; color:var(--navy); background:transparent; }
+    .cat-picker-list { list-style:none; max-height:280px; overflow-y:auto; padding:0.3rem 0; margin:0; }
+    .cat-picker-list li { display:flex; justify-content:space-between; align-items:center; gap:0.8rem; padding:0.6rem 1rem; font-size:0.88rem; color:var(--text-body); cursor:pointer; }
+    .cat-picker-list li.highlight { background:var(--warm-white); }
+    .cat-picker-list li[aria-selected="true"] { font-weight:600; color:var(--navy); }
+    .cat-picker-list li[aria-selected="true"]::after { content:'\f00c'; font-family:'Font Awesome 6 Free'; font-weight:900; color:var(--gold); font-size:0.75rem; }
+    .cat-picker-list li.empty { cursor:default; color:var(--gray); }
+    @media(max-width:600px){ .cat-picker-caption{ width:100%; } }
     @media(max-width:768px){ .culture-grid{grid-template-columns:1fr;} }
   </style>
 </head>
@@ -108,10 +123,20 @@
 
     <div class="careers-layout" id="careers-layout">
       <div class="careers-main">
-        <div id="jobs-tabs" style="display:flex;gap:0.6rem;margin-bottom:1.5rem;flex-wrap:wrap;">
-          <button type="button" class="jobs-tab-btn active" data-tab="all">All Opportunities</button>
-          <button type="button" class="jobs-tab-btn" data-tab="internal">Internal Opportunities</button>
-          <button type="button" class="jobs-tab-btn" data-tab="external">External Opportunities</button>
+        <!-- Searchable category dropdown (built by js/careers-cms.js from Admin Portal categories) -->
+        <div class="cat-picker" id="jobs-category">
+          <span class="cat-picker-caption" id="jobs-category-caption">Category</span>
+          <button type="button" class="cat-picker-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="jobs-category-caption">
+            <span class="cat-picker-value">All Opportunities</span>
+            <i class="fa-solid fa-chevron-down"></i>
+          </button>
+          <div class="cat-picker-panel" hidden>
+            <div class="cat-picker-search">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="search" placeholder="Search categories…" aria-label="Search categories" autocomplete="off">
+            </div>
+            <ul class="cat-picker-list" role="listbox"></ul>
+          </div>
         </div>
 
         <div class="jobs-list" id="jobs-list">
