@@ -106,14 +106,22 @@
       <p class="section-subtitle" data-cms="vacancies_subtitle">We are growing — join us at an exciting moment in our journey.</p>
     </div>
 
-    <div id="jobs-tabs" style="display:flex;gap:0.6rem;margin-bottom:1.5rem;flex-wrap:wrap;">
-      <button type="button" class="jobs-tab-btn active" data-tab="all">All Opportunities</button>
-      <button type="button" class="jobs-tab-btn" data-tab="internal">Internal Opportunities</button>
-      <button type="button" class="jobs-tab-btn" data-tab="external">External Opportunities</button>
-    </div>
+    <div class="careers-layout" id="careers-layout">
+      <div class="careers-main">
+        <div id="jobs-tabs" style="display:flex;gap:0.6rem;margin-bottom:1.5rem;flex-wrap:wrap;">
+          <button type="button" class="jobs-tab-btn active" data-tab="all">All Opportunities</button>
+          <button type="button" class="jobs-tab-btn" data-tab="internal">Internal Opportunities</button>
+          <button type="button" class="jobs-tab-btn" data-tab="external">External Opportunities</button>
+        </div>
 
-    <div class="jobs-list" id="jobs-list">
-      <p style="text-align:center;color:var(--gray);padding:1rem 0;">Loading vacancies…</p>
+        <div class="jobs-list" id="jobs-list">
+          <p style="text-align:center;color:var(--gray);padding:1rem 0;">Loading vacancies…</p>
+        </div>
+      </div>
+
+      <!-- Same sidebar as each opportunity page: ads, follow buttons, info boxes
+           (Admin Portal → Careers → Opportunity Page). Filled by js/opportunity-sidebar.js. -->
+      <aside class="opp-aside" id="careers-aside"></aside>
     </div>
   </div>
 </section>
@@ -215,6 +223,7 @@
 <script src="js/cms.js"></script>
 <script src="js/script.js"></script>
 <script src="js/cms-loader.js" data-api="https://admin.apexrmgroup.com" data-page="careers"></script>
+<script src="js/opportunity-sidebar.js"></script>
 <script src="js/careers-cms.js"></script>
 </body>
 </html>

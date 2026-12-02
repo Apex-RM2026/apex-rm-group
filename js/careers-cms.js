@@ -181,6 +181,11 @@
     apiBase = getApiBase();
     wireTabs();
 
+    // Right-hand sidebar (ads, follow buttons, info boxes) — shared with every opportunity page.
+    if (window.ApexOpportunitySidebar) {
+      window.ApexOpportunitySidebar.load(apiBase, document.getElementById('careers-aside'), document.getElementById('careers-layout'));
+    }
+
     if (!apiBase) return;
 
     fetch(apiBase + '/api/public/careers', { mode: 'cors' })

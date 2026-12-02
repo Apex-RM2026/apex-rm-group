@@ -2106,3 +2106,55 @@ a.job-title:hover { color: var(--gold); text-decoration: underline; }
 
   .tl-card-left::before { display: block; }
 }
+
+/* ============================================================
+   OPPORTUNITY SIDEBAR — shared by careers.html and opportunity.html
+   Content (ads, follow buttons, info boxes) comes from the Admin
+   Portal: Careers > Opportunity Page. Rendered by js/opportunity-sidebar.js.
+   ============================================================ */
+/* The aside is a grid item stretched to the full row height; the inner
+   column is sticky inside it, so it follows the visitor while scrolling and
+   stops exactly where the opportunity content ends (never over the footer).
+   --aside-top is set from the navbar height by opportunity-sidebar.js. */
+.opp-aside { align-self: stretch; min-width: 0; }
+.opp-aside-inner { position: sticky; top: var(--aside-top, 7rem); display: flex; flex-direction: column; gap: 1rem; }
+.opp-box { background: white; border: 1px solid rgba(10,22,40,0.08); border-radius: var(--radius-lg); padding: 1.4rem; }
+.opp-label { font-family: var(--font-ui); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gray); }
+.opp-box .opp-label { display: block; margin-bottom: 0.9rem; }
+.opp-box-title { font-family: var(--font-heading); font-size: 1.05rem; color: var(--navy); margin-bottom: 0.35rem; }
+.opp-box-text { font-size: 0.85rem; color: var(--text-body); line-height: 1.65; margin-bottom: 1rem; white-space: pre-line; }
+.opp-box .btn-outline { font-size: 0.7rem; padding: 0.6rem 1.2rem; }
+.opp-ad { display: block; color: inherit; text-decoration: none; }
+.opp-ad + .opp-ad { margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px solid rgba(10,22,40,0.08); }
+.opp-ad img { width: 100%; height: auto; border-radius: var(--radius-md); display: block; }
+/* Ad with 2+ photos: stacked in one grid cell (box takes the tallest photo's height), cross-fading every 4s */
+.opp-ad-slider { position: relative; display: grid; }
+.opp-ad-slider img { grid-area: 1 / 1; align-self: center; opacity: 0; transition: opacity 0.9s ease; }
+.opp-ad-slider img.active { opacity: 1; }
+.opp-ad-dots { position: absolute; left: 0; right: 0; bottom: 0.6rem; display: flex; justify-content: center; gap: 0.35rem; pointer-events: none; }
+.opp-ad-dots span { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.55); box-shadow: 0 0 0 1px rgba(10,22,40,0.25); transition: background 0.3s; }
+.opp-ad-dots span.active { background: var(--gold); }
+.opp-ad-title { font-family: var(--font-ui); font-size: 0.85rem; font-weight: 700; color: var(--navy); margin-top: 0.7rem; }
+.opp-ad-text { font-size: 0.8rem; color: var(--gray); line-height: 1.55; margin-top: 0.25rem; }
+a.opp-ad:hover .opp-ad-title { color: var(--gold-dark); }
+.opp-follow { display: flex; flex-direction: column; gap: 0.55rem; }
+.opp-follow a {
+  display: flex; align-items: center; gap: 0.75rem; padding: 0.55rem 0.8rem; border-radius: var(--radius-md);
+  border: 1px solid rgba(10,22,40,0.12); color: var(--navy); font-family: var(--font-ui); font-size: 0.8rem; font-weight: 600;
+  transition: var(--transition);
+}
+.opp-follow a:hover { border-color: var(--brand, var(--gold)); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+.opp-follow-icon { width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; background: var(--brand, var(--teal)); color: white; font-size: 1rem; overflow: hidden; }
+.opp-follow-icon img { width: 100%; height: 100%; object-fit: cover; }
+.opp-follow-label { flex: 1; }
+.opp-follow .fa-arrow-right { font-size: 0.75rem; color: var(--gray); }
+
+/* Careers page: opportunities list on the left, sidebar on the right */
+.careers-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 2rem; align-items: stretch; }
+.careers-layout.no-aside { grid-template-columns: minmax(0, 1fr); }
+.careers-layout .jobs-list { align-content: start; }
+
+@media (max-width: 900px) {
+  .careers-layout { grid-template-columns: minmax(0, 1fr); }
+  .opp-aside-inner { position: static; }
+}
