@@ -359,13 +359,15 @@
   function addButtons() {
     var navbar = document.getElementById('navbar');
     if (!navbar) return;
-    var icon = '<i class="fa-solid fa-magnifying-glass"></i>';
+    // Inline SVG: the site's own icon set (css/icons.css) has no magnifying glass.
+    var icon = '<svg class="site-search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
 
     // Desktop: last item of the menu.
     var links = navbar.querySelector('.nav-links');
     if (links) {
       var li = document.createElement('li');
-      li.innerHTML = '<button type="button" class="site-search-toggle" aria-label="Search the website" title="Search (Ctrl+K)">' + icon + '</button>';
+      li.className = 'site-search-item';
+      li.innerHTML = '<button type="button" class="site-search-toggle site-search-box" aria-label="Search the website" title="Search (Ctrl+K)">' + icon + '<span>Search</span></button>';
       links.appendChild(li);
     }
     // Phones: next to the menu button (the menu list is hidden there).
